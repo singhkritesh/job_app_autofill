@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Generic Application Form (test fixture)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; }
+      label { display: block; margin-bottom: 12px; }
+      input, select { display: block; width: 100%; padding: 6px; margin-top: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>Job Application</h1>
+    <form id="plain-form">
+      <label>First Name <input type="text" name="first_name" /></label>
+      <label>Last Name <input type="text" name="last_name" /></label>
+      <label>Email Address <input type="email" name="email" /></label>
+      <label>Phone Number <input type="tel" name="phone" /></label>
+      <label>LinkedIn Profile <input type="url" name="linkedin_url" /></label>
+      <label>Most Recent Company <input type="text" name="company" /></label>
+      <label>Most Recent Job Title <input type="text" name="title" /></label>
+      <label>Role Description <textarea name="role_description" rows="4"></textarea></label>
+      <label>University <input type="text" name="school" /></label>
+      <label>
+        State
+        <select name="state">
+          <option value="">-- Select --</option>
+          <option value="CA">California</option>
+          <option value="NY">New York</option>
+          <option value="TX">Texas</option>
+        </select>
+      </label>
+      <button type="submit">Submit</button>
+    </form>
+
+    <h2>React-controlled input (manual QA fixture)</h2>
+    <div id="react-root"></div>
+
+    <script>
+      // Minimal hand-rolled "controlled input" simulation (no React dependency needed):
+      // re-renders the value from state on every native `input` event UNLESS the value
+      // was set via the native setter + dispatched event, which is exactly what
+      // content/filler.js does. If filler.js used `element.value = x` directly instead,
+      // this fixture's value would appear to revert on the next repaint.
+      const root = document.getElementById("react-root");
+      const wrapper = document.createElement("label");
+      wrapper.textContent = "Controlled Email Field ";
+      const input = document.createElement("input");
+      input.type = "email";
+      input.name = "controlled_email";
+      let state = "";
+      input.addEventListener("input", () => {
+        state = input.value;
+        // simulate a re-render tick
+        queueMicrotask(() => {
+          if (input.value !== state) input.value = state;
+        });
+      });
+      wrapper.appendChild(input);
+      root.appendChild(wrapper);
+    </script>
+  </body>
+</html>

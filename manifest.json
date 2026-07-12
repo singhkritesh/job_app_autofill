@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Resume Autofill",
+  "version": "0.1.0",
+  "description": "Autofill job application forms from a locally-stored profile.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAg33diGIZzcuHe0sorDL+rrf4XN3aLMBe6BPR00C+B1EaywwYeJ7YqffpAvnArhaat0ZLruQlfb77Soj5Y+8fHTS8QFHzoN15/7p//e5Gjk2mPJFCxbRykV7cvuqaiyXQbebVmQCvbmTZ6qPEzK2ldMpGUzqs5cX+Wy67lwDPjk6ZGL2i3RhG/4CXNs8lnIsKiiyjjfwvioEiL8qM8dokK+VMncKsH5pJ2nfmhEjU2lIZJSV8dqmHbitGPfLR1xD14pddiULzOqIWkZVicPx4bkDgWC+LFoMf6Jux7brDCHcQtr5wKg4Z/u4+rlfTyiaRgjfNEBjQNJDp+qNUdSTBBQIDAQAB",
+  "permissions": ["storage", "activeTab", "scripting", "identity"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Resume Autofill — click for profile switcher, or use the keyboard shortcut to autofill directly",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "autofill-page": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+F",
+        "mac": "Command+Shift+F"
+      },
+      "description": "Autofill the current page with your active profile"
+    },
+    "log-job-to-sheet": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+L",
+        "mac": "Command+Shift+L"
+      },
+      "description": "Log this job (company/role/JD/link) to your configured Google Sheet"
+    }
+  },
+  "options_page": "options/options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

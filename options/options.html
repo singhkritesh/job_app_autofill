@@ -1,0 +1,190 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Resume Autofill — Profiles</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <h1>Profiles</h1>
+        <ul id="profile-list"></ul>
+        <button id="new-profile-btn" type="button">+ New profile</button>
+
+        <h2>Settings</h2>
+        <label class="checkbox-row">
+          <input type="checkbox" id="include-eeo" />
+          Include EEO / demographic fields
+        </label>
+
+        <h2>Local LLM (Ollama)</h2>
+        <p class="hint">
+          Resume text is sent only to the address below, which must be a local or
+          LAN Ollama server you control. Nothing is sent to any cloud service.
+          Smaller models (3-8B) parse noticeably faster than large ones.
+        </p>
+        <label>Ollama base URL
+          <input type="text" id="ollama-base-url" placeholder="http://localhost:11434" />
+        </label>
+        <label>Model (resume parsing)
+          <select id="ollama-model"></select>
+        </label>
+        <button id="ollama-test-btn" type="button">Test connection</button>
+        <p id="ollama-status" class="hint"></p>
+
+        <h3>Field matching method</h3>
+        <p class="hint">
+          How autofill decides which form field maps to which profile field.
+          The SLM only <em>identifies</em> matches — actual filling always
+          works the same way in all three methods.
+        </p>
+        <label class="radio-row">
+          <input type="radio" name="field-match-method" id="field-match-method-traditional" value="traditional" />
+          Traditional (keyword matching only) — fast, offline, works out of the box
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="field-match-method" id="field-match-method-fallback" value="fallback" />
+          Fallback (keyword matching, then local LLM for anything left unresolved)
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="field-match-method" id="field-match-method-slm" value="slm" />
+          Full SLM/analyze — a local model matches every field on the page by itself
+        </label>
+
+        <label>Field-match model (required for Fallback and Full SLM methods)
+          <select id="ollama-field-match-model"></select>
+        </label>
+        <p class="hint">
+          Runs on every autofill when Fallback or Full SLM method is selected, so pick a
+          small/fast model here — e.g. gemma4:e2b-mlx — rather than the
+          larger model you might use for resume parsing above.
+        </p>
+
+        <h2>Google Sheets job log</h2>
+        <p class="hint">
+          Every time you autofill a page, the job title, description, and link
+          are appended as a new row here — leave this blank to skip logging.
+          Requires a one-time Google Cloud OAuth setup (see the Runbook).
+        </p>
+        <label>Google OAuth Client ID
+          <input type="text" id="sheets-client-id" placeholder="123456789-abc...apps.googleusercontent.com" />
+        </label>
+        <label>Sheet URL
+          <input type="text" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d/..." />
+        </label>
+        <label>Worksheet (tab) name
+          <input type="text" id="sheets-tab-name" placeholder="Applications" />
+        </label>
+        <button id="sheets-test-btn" type="button">Test connection</button>
+        <p id="sheets-status" class="hint"></p>
+      </aside>
+
+      <main class="editor">
+        <div id="empty-state" class="empty-state">
+          <p>No profile selected. Create one to get started.</p>
+        </div>
+
+        <section id="import-section" class="hidden">
+          <fieldset>
+            <legend>Import from resume (PDF, via local Ollama)</legend>
+            <label>Resume PDF <input type="file" id="resume-file-input" accept="application/pdf" /></label>
+            <button id="parse-resume-btn" type="button" disabled>Parse with Ollama</button>
+            <p id="import-status" class="hint"></p>
+            <p class="hint">Parsed fields will pre-fill the form below for you to review and edit before saving — nothing is saved automatically.</p>
+          </fieldset>
+        </section>
+
+        <form id="profile-form" class="hidden">
+          <div class="form-row">
+            <label>Profile name</label>
+            <input type="text" id="f-name" required />
+            <button type="button" id="delete-profile-btn" class="danger">Delete profile</button>
+          </div>
+
+          <fieldset>
+            <legend>Personal</legend>
+            <div class="grid-2">
+              <label>First name <input type="text" id="f-firstName" /></label>
+              <label>Last name <input type="text" id="f-lastName" /></label>
+              <label>Email <input type="email" id="f-email" /></label>
+              <label>Phone <input type="tel" id="f-phone" /></label>
+              <label>City <input type="text" id="f-city" /></label>
+              <label>State <input type="text" id="f-state" /></label>
+              <label>Country <input type="text" id="f-country" /></label>
+              <label>Postal code <input type="text" id="f-postalCode" /></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Links</legend>
+            <div class="grid-2">
+              <label>LinkedIn <input type="url" id="f-linkedin" /></label>
+              <label>GitHub <input type="url" id="f-github" /></label>
+              <label>Portfolio <input type="url" id="f-portfolio" /></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Experience</legend>
+            <div id="experience-list" class="repeatable-list"></div>
+            <button id="add-experience-btn" type="button">+ Add experience</button>
+          </fieldset>
+
+          <fieldset>
+            <legend>Education</legend>
+            <div id="education-list" class="repeatable-list"></div>
+            <button id="add-education-btn" type="button">+ Add education</button>
+          </fieldset>
+
+          <fieldset>
+            <legend>Projects</legend>
+            <div id="projects-list" class="repeatable-list"></div>
+            <button id="add-project-btn" type="button">+ Add project</button>
+          </fieldset>
+
+          <fieldset>
+            <legend>Skills</legend>
+            <label>Comma-separated <input type="text" id="f-skills" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Work authorization</legend>
+            <label class="checkbox-row">
+              <input type="checkbox" id="f-authorizedToWork" /> Authorized to work
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="f-requiresSponsorship" /> Requires sponsorship
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Compensation</legend>
+            <label>Desired salary <input type="text" id="f-desiredSalary" /></label>
+          </fieldset>
+
+          <fieldset id="eeo-fieldset" class="hidden">
+            <legend>EEO / demographic (opt-in, off by default)</legend>
+            <div class="grid-2">
+              <label>Gender <input type="text" id="f-eeo-gender" /></label>
+              <label>Race <input type="text" id="f-eeo-race" /></label>
+              <label>Veteran status <input type="text" id="f-eeo-veteranStatus" /></label>
+              <label>Disability <input type="text" id="f-eeo-disability" /></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Cover letter boilerplate</legend>
+            <textarea id="f-coverLetterBoilerplate" rows="4"></textarea>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit">Save profile</button>
+            <span id="save-status" class="save-status"></span>
+          </div>
+        </form>
+      </main>
+    </div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
